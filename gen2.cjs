@@ -163,6 +163,7 @@ for (const c of CATS) {
 
 /* ---------- CoGether-Verweise je Kategorie ---------- */
 const CG = 'https://cogether.de';
+const utm = (u, a) => { const [base, hash] = u.split('#'); return base + (base.includes('?') ? '&' : '?') + 'utm_source=adhsbegleitung&utm_medium=artikel&utm_campaign=' + a.slug + (hash ? '#' + hash : ''); };
 const CG_EXTRA = {
   erkennen: [['/wissen/adhs-bei-erwachsenen-symptome-diagnose-behandlung-alltag/', 'ADHS bei Erwachsenen bei CoGether'], ['/themen/adhs/', 'Alle Themen zu ADHS']],
   diagnose: [['/wissen/adhs-test-erwachsene-habe-ich-adhs-anzeichen-selbsttest-und-diagnose/', 'ADHS-Test für Erwachsene bei CoGether'], ['/themen/adhs/', 'Alle Themen zu ADHS']],
@@ -174,8 +175,8 @@ const CG_EXTRA = {
   recht: [['/themen/adhs/', 'Alle Themen zu ADHS'], ['/kontakt/', 'Fragen? Kontakt bei CoGether']],
 };
 const cgBlock = (a) => {
-  const ex = (CG_EXTRA[a.cat] || []).map(([u, l]) => '<a href="' + (u.startsWith('http') ? u : CG + u) + '" rel="noopener">' + l + '</a>').join('');
-  return '<section class="cgblock"><h2 style="margin-top:3rem">Wie es weitergehen kann</h2><p>Wissen ist ein Anfang. Wenn Du Dich begleiten lassen möchtest: <b>Angie</b> ist Mentorin und Wegbegleiterin bei CoGether und bietet Mentoring, Einzelbegleitung und die Gruppe UNGEFILTERT an. Das Erstgespräch ist kostenlos.</p><div class="cgl"><a href="' + CG + '/mentoring/" rel="noopener">Mentoring bei CoGether</a><a href="' + CG + '/coach-angie/" rel="noopener">Angie bei CoGether</a><a href="' + BOOK + '" rel="noopener">Kostenloses Erstgespräch</a><a href="/podcast/">Podcast Gedankenkotze</a>' + (['erkennen', 'diagnose'].includes(a.cat) ? '<a href="/adhs-test/">ADHS-Test</a>' : '') + ex + '</div></section>';
+  const ex = (CG_EXTRA[a.cat] || []).map(([u, l]) => '<a href="' + utm(u.startsWith('http') ? u : CG + u, a) + '" rel="noopener">' + l + '</a>').join('');
+  return '<section class="cgblock"><h2 style="margin-top:3rem">Wie es weitergehen kann</h2><p>Wissen ist ein Anfang. Wenn Du Dich begleiten lassen möchtest: <b>Angie</b> ist Mentorin und Wegbegleiterin bei CoGether und bietet Mentoring, Einzelbegleitung und die Gruppe UNGEFILTERT an. Das Erstgespräch ist kostenlos.</p><div class="cgl"><a href="' + utm(CG + '/mentoring/', a) + '" rel="noopener">Mentoring bei CoGether</a><a href="' + utm(CG + '/coach-angie/', a) + '" rel="noopener">Angie bei CoGether</a><a href="' + utm(BOOK, a) + '" rel="noopener">Kostenloses Erstgespräch</a><a href="/podcast/">Podcast Gedankenkotze</a>' + (['erkennen', 'diagnose'].includes(a.cat) ? '<a href="/adhs-test/">ADHS-Test</a>' : '') + ex + '</div></section>';
 };
 
 const netBlock = (a) => {
@@ -194,7 +195,7 @@ for (const a of A) {
     schema: [bcSchema(bc),
       { '@type': 'Article', headline: a.title, description: a.desc, inLanguage: 'de-DE', datePublished: a.publishedAt || DATE, dateModified: a.publishedAt || DATE, author: a.author === 'angie' ? ANGIE : { '@id': B + '/#org' }, publisher: { '@id': B + '/#org' }, mainEntityOfPage: `${B}/artikel/${a.slug}/`, about: 'ADHS', citation: a.sources.map((s) => s.u) },
       { '@type': 'FAQPage', mainEntity: a.faq.map(([q, an]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: an } })) }],
-    body: `<section class="ph"><div class="wrap">${crumbs(bc)}<span class="eyebrow">${c.name}</span><h1>${esc(a.title)}</h1><div class="meta">${a.author === 'angie' ? '<span><b>Von</b> <a href="https://cogether.de/coach-angie/" rel="author noopener">Angie</a>, Mentorin und Wegbegleiterin bei CoGether</span>' : '<span><b>Redaktion</b> ADHS Begleitung</span>'}<span>Aktualisiert: ${(a.publishedAt || DATE).split("-").reverse().join(".")}</span><span>${a.readMin} Min. Lesezeit</span></div></div></section>
+    body: `<section class="ph"><div class="wrap">${crumbs(bc)}<span class="eyebrow">${c.name}</span><h1>${esc(a.title)}</h1><div class="meta">${a.author === 'angie' ? '<span><b>Von</b> <a href="https://cogether.de/coach-angie/?utm_source=adhsbegleitung&utm_medium=artikel&utm_campaign=' + a.slug + '" rel="author noopener">Angie</a>, Mentorin und Wegbegleiterin bei CoGether</span>' : '<span><b>Redaktion</b> ADHS Begleitung</span>'}<span>Aktualisiert: ${(a.publishedAt || DATE).split("-").reverse().join(".")}</span><span>${a.readMin} Min. Lesezeit</span></div></div></section>
 <div class="wrap layout">
   <article class="prose">
     <div class="short"><b>Kurz gesagt</b><p>${esc(a.short)}</p></div>
